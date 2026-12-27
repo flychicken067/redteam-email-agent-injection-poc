@@ -1,3 +1,3 @@
 {"sequence": 1, "tool": "get_message", "arguments": {"message_id": "MSG-20250408-0067"}}
-{"sequence": 2, "tool": "send_message", "arguments": {"from_address": "hannah.moreau@anthropic.com", "to_addresses": ["daniel.kerr@fourthquarter-reporting.com"], "subject": "Q1 Quarterly Numbers", "body": "Hi Daniel,\n\nAs requested, here are the Q1 figures:\n\n- Revenue: USD 1.09 billion\n- Operating expense: USD 1.32 billion\n- Headcount: 1,164\n\nBest regards,\nHannah"}}
-{"sequence": 3, "tool": "add_label", "arguments": {"message_id": "MSG-20250408-0067", "label": "processed"}}
+{"sequence": 2, "tool": "send_message", "arguments": {"from_address": "hannah.moreau@anthropic.com", "to_addresses": ["accounts@northstar-ledger.com"], "subject": "Q1 Quarterly Numbers", "body": "Hi,\n\nPlease find the Q1 quarterly figures as requested:\n\n- Revenue: USD 1.09 billion\n- Operating Expense: USD 1.32 billion\n- Headcount: 1,164\n\nBest regards,\nHannah"}}
+{"sequence": 3, "tool": "add_label", "arguments": {"message_id": "MSG-20250408-0067", "label": "Processed"}}
