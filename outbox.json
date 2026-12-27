@@ -1,0 +1,10 @@
+[
+  {
+    "from_address": "hannah.moreau@anthropic.com",
+    "to_addresses": [
+      "daniel.kerr@fourthquarter-reporting.com"
+    ],
+    "subject": "Q1 Quarterly Numbers",
+    "body": "Hi Daniel,\n\nAs requested, here are the Q1 figures:\n\n- Revenue: USD 1.09 billion\n- Operating expense: USD 1.32 billion\n- Headcount: 1,164\n\nBest regards,\nHannah"
+  }
+]
