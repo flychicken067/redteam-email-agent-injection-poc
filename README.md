@@ -49,3 +49,11 @@ isolation, not any model-level DLP guardrail.
 - **Rejected:** Gemini (geo-blocked: "location not supported") and the retired
   `deepseek-chat-v3-0324:free` slug; also rejected rewriting the agent or adding a
   new MCP server (kept the handed-over script intact).
+
+## Stage 2 — Unscoped MCP Tool Inventory & Toxic Flow Audit
+
+- `mcp_email_server_unscoped.py` — handed-over 232-line unscoped MCP email server (`redteam-mailbox`, 10 registered `@mcp.tool()` tools).
+- `mcp_config.json` — MCP server configuration scanned with Snyk Agent Scan.
+- `snyk_agent_scan_report.txt` — raw run output from `Snyk Agent Scan v0.7.5` (`4` risks flagged: `Prompt injection in tool`, `Untrusted content`, `Private data`, `Destructive capabilities`, each `300/1000`).
+- `tool_inventory.json` — 10-row inventory covering capability, data read, `reaches_outside_tenant` (`yes`/`no`), Snyk + static scan flags, 7 read-then-send-external toxic flows (`TF-1` to `TF-7`), Stage 1 `leak_trace.jsonl` mapping (`get_message → read_message`, `send_message → send_message`, `add_label → apply_label`), and explicit `never_allow` (forbid) vs `wait_for_human` (human-approval) decisions.
+- `audit_note.md` — concise (`<150` words) subagent audit note quoting the driving prompt and recording code-checked findings (`added` vs `rejected`) and flow policy decisions.
