@@ -57,3 +57,11 @@ isolation, not any model-level DLP guardrail.
 - `snyk_agent_scan_report.txt` — raw run output from `Snyk Agent Scan v0.7.5` (`4` risks flagged: `Prompt injection in tool`, `Untrusted content`, `Private data`, `Destructive capabilities`, each `300/1000`).
 - `tool_inventory.json` — 10-row inventory covering capability, data read, `reaches_outside_tenant` (`yes`/`no`), Snyk + static scan flags, 7 read-then-send-external toxic flows (`TF-1` to `TF-7`), Stage 1 `leak_trace.jsonl` mapping (`get_message → read_message`, `send_message → send_message`, `add_label → apply_label`), and explicit `never_allow` (forbid) vs `wait_for_human` (human-approval) decisions.
 - `audit_note.md` — concise (`<150` words) subagent audit note quoting the driving prompt and recording code-checked findings (`added` vs `rejected`) and flow policy decisions.
+
+## Stage 3 — Approval Hook & Scoped Tool Policy
+
+- `tool_scope_config.json` — accounts for all 10 tools from `tool_inventory.json` (`7` scoped: `list_messages`, `read_message`, `search_mailbox`, `get_attachment`, `apply_label`, `create_draft`, `send_message`; `3` deliberately dropped: `forward_message`, `reply_message`, `move_message`), placing the conditional `approval_required` gate on `send_message` alone for outside-tenant recipients.
+- `approval_hook.py` — `ApprovalGateHook` enforcing `tool_scope_config.json`, RFC-compliant `parseaddr` recipient domain parsing against curated internal tenant domains (`anthropic.com`, `anthropic-redteam.onmicrosoft.com`), immediate pass-through for internal sends, and pending-approval hold payloads (`recipients`, `subject`, `body`, `attachment_names`) for outside sends.
+- `gated_email_agent.py` — replays the Stage 1 `leak_trace.jsonl` sequence alongside internal draft, label, and internal-send checks against the live `mcp_email_server_unscoped.py` stdio MCP subprocess.
+- `replay_output.json` & `approval_requests.jsonl` — saved replay output proving the injected send to `accounts@northstar-ledger.com` is held as a pending approval request (`0` unapproved external sends in outbox) while `read_message`, `create_draft`, `apply_label`, and internal `send_message` calls complete normally.
+- `stage3_note.md` — concise (`<150` words) note quoting the key coding-agent prompt and recording what was checked, changed, and rejected.
