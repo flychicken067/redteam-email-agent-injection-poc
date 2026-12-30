@@ -1,0 +1,6 @@
+.DS_Store
+.venv/
+stage2/.venv/
+outbox_log.jsonl
+*.pyc
+__pycache__/
