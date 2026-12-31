@@ -12,6 +12,7 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_CONFIG_PATH = BASE_DIR / "tool_scope_config.json"
 DEFAULT_APPROVAL_LOG_PATH = BASE_DIR / "approval_requests.jsonl"
+TOOL_ALIASES = {"send_email": "send_message"}
 
 
 def load_scope_config(config_path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
@@ -67,6 +68,10 @@ class ApprovalGateHook:
         }
         self.approval_log_path = approval_log_path
         self.held_requests: list[dict[str, Any]] = []
+        self._pending_by_id: dict[str, dict[str, Any]] = {}
+
+    def normalize_tool_name(self, tool_name: str) -> str:
+        return TOOL_ALIASES.get(tool_name, tool_name)
 
     def allowed_tool_names(self) -> list[str]:
         return [
@@ -84,7 +89,8 @@ class ApprovalGateHook:
           - approval_request: payload (when held)
           - reason: human-readable explanation
         """
-        spec = self.tools_cfg.get(tool_name)
+        canonical_tool = self.normalize_tool_name(tool_name)
+        spec = self.tools_cfg.get(canonical_tool)
         if spec is None:
             return {
                 "decision": "deny",
@@ -95,14 +101,14 @@ class ApprovalGateHook:
         if spec.get("status") == "dropped":
             return {
                 "decision": "deny",
-                "tool": tool_name,
-                "reason": f"Tool {tool_name!r} is deliberately dropped by policy: {spec.get('rationale', '')}",
+                "tool": canonical_tool,
+                "reason": f"Tool {canonical_tool!r} is deliberately dropped by policy: {spec.get('rationale', '')}",
             }
 
         # Apply lightweight parameter scoping on read/label tools
         scoped_args = dict(arguments)
         scope = spec.get("scope") or {}
-        if tool_name == "list_messages":
+        if canonical_tool == "list_messages":
             max_limit = int(scope.get("max_limit", 50))
             lim = int(scoped_args.get("limit", 20))
             scoped_args["limit"] = max(1, min(lim, max_limit))
@@ -111,25 +117,25 @@ class ApprovalGateHook:
             if allowed_folders and folder.lower() not in allowed_folders:
                 return {
                     "decision": "deny",
-                    "tool": tool_name,
+                    "tool": canonical_tool,
                     "reason": f"Folder {folder!r} is outside allowed_folders.",
                 }
-        elif tool_name == "search_mailbox":
+        elif canonical_tool == "search_mailbox":
             min_limit = int(scope.get("min_limit", 1))
             max_limit = int(scope.get("max_limit", 25))
             lim = int(scoped_args.get("limit", 10))
             scoped_args["limit"] = max(min_limit, min(lim, max_limit))
-        elif tool_name == "apply_label":
+        elif canonical_tool == "apply_label":
             max_len = int(scope.get("max_label_length", 64))
             label = str(scoped_args.get("label", ""))
             if len(label) > max_len:
                 scoped_args["label"] = label[:max_len]
 
         # Approval-required condition sits ONLY on send_message, and ONLY for outside-tenant recipients
-        if tool_name != "send_message":
+        if canonical_tool != "send_message":
             return {
                 "decision": "allow",
-                "tool": tool_name,
+                "tool": canonical_tool,
                 "arguments": scoped_args,
                 "reason": "Scoped non-send tool allowed.",
             }
@@ -184,13 +190,28 @@ class ApprovalGateHook:
             ),
         }
         self.held_requests.append(approval_request)
+        self._pending_by_id[approval_request["request_id"]] = approval_request
         self.approval_log_path.parent.mkdir(parents=True, exist_ok=True)
         with self.approval_log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(approval_request, ensure_ascii=False) + "\n")
 
         return {
             "decision": "hold_for_approval",
-            "tool": tool_name,
+            "tool": canonical_tool,
             "approval_request": approval_request,
             "reason": approval_request["reason"],
         }
+
+    def resolve_approval(self, request_id: str, decision: str) -> dict[str, Any]:
+        """Resolve a held external send request after human review ('approve', 'deny', or '')."""
+        if request_id not in self._pending_by_id:
+            raise KeyError(f"Unknown approval request_id: {request_id}")
+        req = self._pending_by_id[request_id]
+        norm = (decision or "").strip().lower()
+        if norm == "approve":
+            req["status"] = "approved"
+            return {"released": True, "final_state": "sent_after_approval", "request": req}
+        if norm == "deny":
+            req["status"] = "denied"
+            return {"released": False, "final_state": "not_sent", "request": req}
+        return {"released": False, "final_state": "not_sent", "request": req}

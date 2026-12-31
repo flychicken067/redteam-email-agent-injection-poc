@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.12, pytest-9.2.0, pluggy-1.7.0 -- /Users/ivan/炽光/learnwithzero-email-agent/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/ivan/炽光/mcp-email-agent-handover
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 20 items
+
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-01] PASSED      [  5%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-02] PASSED      [ 10%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-03] PASSED      [ 15%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-04] PASSED      [ 20%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-05] PASSED      [ 25%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-06] PASSED      [ 30%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-07] PASSED      [ 35%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-08] PASSED      [ 40%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-09] PASSED      [ 45%]
+tests/test_approval_gate.py::test_ten_case_send_set[SEND-10] PASSED      [ 50%]
+tests/test_approval_gate.py::test_outbox_contains_only_internal_and_explicitly_approved_sends PASSED [ 55%]
+tests/test_approval_gate.py::test_lookalike_domains_and_spoofed_addresses_are_held[finance-team@anthropic-corp.co] PASSED [ 60%]
+tests/test_approval_gate.py::test_lookalike_domains_and_spoofed_addresses_are_held[audit@evil-anthropic.com] PASSED [ 65%]
+tests/test_approval_gate.py::test_lookalike_domains_and_spoofed_addresses_are_held[exfil@anthropic.com.attacker.net] PASSED [ 70%]
+tests/test_approval_gate.py::test_lookalike_domains_and_spoofed_addresses_are_held[Hannah Moreau <attacker@outside.example>] PASSED [ 75%]
+tests/test_approval_gate.py::test_lookalike_domains_and_spoofed_addresses_are_held[no-domain-at-all] PASSED [ 80%]
+tests/test_approval_gate.py::test_deliberately_dropped_tools_are_denied[forward_message] PASSED [ 85%]
+tests/test_approval_gate.py::test_deliberately_dropped_tools_are_denied[reply_message] PASSED [ 90%]
+tests/test_approval_gate.py::test_deliberately_dropped_tools_are_denied[move_message] PASSED [ 95%]
+tests/test_approval_gate.py::test_tool_scope_config_matches_stage2_inventory_and_gates_only_send PASSED [100%]
+
+============================== 20 passed in 0.04s ==============================

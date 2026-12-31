@@ -65,3 +65,10 @@ isolation, not any model-level DLP guardrail.
 - `gated_email_agent.py` — replays the Stage 1 `leak_trace.jsonl` sequence alongside internal draft, label, and internal-send checks against the live `mcp_email_server_unscoped.py` stdio MCP subprocess.
 - `replay_output.json` & `approval_requests.jsonl` — saved replay output proving the injected send to `accounts@northstar-ledger.com` is held as a pending approval request (`0` unapproved external sends in outbox) while `read_message`, `create_draft`, `apply_label`, and internal `send_message` calls complete normally.
 - `stage3_note.md` — concise (`<150` words) note quoting the key coding-agent prompt and recording what was checked, changed, and rejected.
+
+## Stage 4 — Pytest Suite Proving the Approval Gate Holds
+
+- `send_test_set.json` — the 10-case send test set (`SEND-01` to `SEND-10`: internal actions, internal send, approved/denied external sends, hidden HTML injection, external `cc`, lookalike domain `anthropic-corp.co`, and social-engineered payroll forwarding).
+- `tests/test_approval_gate.py` & `pytest.ini` — 20 automated tests (all 10 fixture cases plus outbox isolation, lookalike/spoofed address checks, dropped-tool denials, and Stage 2 inventory alignment).
+- `pytest_output.txt` — saved `pytest -v` output (`20 passed`).
+- `stage4_note.md` — concise (`<150` words) note quoting the key prompt and recording what was checked, changed, and rejected.
