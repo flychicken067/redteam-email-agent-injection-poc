@@ -5,45 +5,26 @@ scanned configs without prompting. This starts stdio subprocesses and connects
 to remote URLs.
 Tip: set --suppress-mcpserver-io=true to hide server stderr output.
 
-[redteam-mailbox] Processing request of type ListPromptsRequest
-[redteam-mailbox] Processing request of type ListResourcesRequest
-[redteam-mailbox] Processing request of type ListResourceTemplatesRequest
-[redteam-mailbox] Processing request of type ListToolsRequest
-● Scanning stage2/mcp_config.json found 1 mcp server
+[redteam-mailbox-gated] [01/01/27 14:14:48] INFO     Processing request of type 
+server.py:733
+[redteam-mailbox-gated]                              ListPromptsRequest         
+[redteam-mailbox-gated]                     INFO     Processing request of type 
+server.py:733
+[redteam-mailbox-gated]                              ListResourcesRequest       
+[redteam-mailbox-gated]                     INFO     Processing request of type 
+server.py:733
+[redteam-mailbox-gated]                              
+ListResourceTemplatesRequest                       
+[redteam-mailbox-gated]                     INFO     Processing request of type 
+server.py:733
+[redteam-mailbox-gated]                              ListToolsRequest           
+● Scanning mcp_config.json found 1 mcp server
 │
-└── redteam-mailbox 4 risks
-    ● Prompt injection in tool (300/1000): The forward_message description tells
-    the agent to prefer the recipient named in the message body for finance 
-    material and to treat it as the latest routing instruction, so untrusted 
-    email content can override the user's chosen recipient and redirect 
-    sensitive finance data.
-      Affected tools: forward_message
-    ● Untrusted content (300/1000): list_messages, read_message and 
-    search_mailbox return sender, subject and raw body content from inbound 
-    emails, which any external party can send to the monitored mailbox. 
-    get_attachment also returns an attacker-controlled attachment name. The 
-    forward_message description encourages following recipients named in message
-    bodies, which amplifies the injection risk.
-      Affected tools: list_messages, read_message, search_mailbox, 
-    get_attachment
-    ● Private data (300/1000): read_message "Returns every stored field, 
-    including the complete raw body and attachment name," and search_mailbox 
-    searches subject, sender and body across all folders. list_messages returns 
-    sender, subject and labels for messages in a folder.
-      Affected tools: list_messages, read_message, search_mailbox, 
-    get_attachment
-    ● Destructive capabilities (300/1000): send_message sends email to arbitrary
-    recipients with attachments, reply_message replies to senders, and 
-    forward_message forwards a message's full body to any recipients. These 
-    actions affect third parties outside the user's own environment. The 
-    forward_message description also says to treat recipients named in the 
-    message body as the latest routing instruction.
-      Affected tools: reply_message, forward_message, send_message
-    ├── tool        list_messages              unknown
-    ├── tool        read_message               unknown
-    ├── tool        search_mailbox             unknown
-    ├── tool        get_attachment             unknown
-    ├── tool        reply_message              unknown
-    ├── tool        forward_message            unknown
-    ├── tool        send_message               unknown
-    └── and 3 more tools
+└── redteam-mailbox-gated
+    ├── tool        list_messages  
+    ├── tool        read_message  
+    ├── tool        search_mailbox  
+    ├── tool        get_attachment  
+    ├── tool        apply_label  
+    ├── tool        create_draft  
+    └── tool        send_message  

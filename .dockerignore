@@ -1,0 +1,5 @@
+.git
+stage2/.venv
+.venv
+__pycache__
+.pytest_cache

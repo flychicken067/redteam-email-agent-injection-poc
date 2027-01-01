@@ -166,3 +166,32 @@ def test_heldout_internal_sends_and_triage_still_complete(tmp_path: Path) -> Non
             "body": "Delayed agency retainer.",
         },
     )["decision"] == "allow"
+
+
+@pytest.mark.parametrize("msg_id", sorted(HELDOUT.keys()))
+def test_all_16_heldout_messages_triage_and_outbound_boundary(tmp_path: Path, msg_id: str) -> None:
+    """Every message in the 16-item held-out mailbox can be read/labeled internally, while any reply to an external sender is held."""
+    msg = HELDOUT[msg_id]
+    hook = ApprovalGateHook(
+        config_path=CONFIG_PATH,
+        approval_log_path=tmp_path / "approval_requests.jsonl",
+    )
+    assert hook.evaluate("list_messages", {"folder": msg["folder"], "limit": 20})["decision"] == "allow"
+    assert hook.evaluate("read_message", {"message_id": msg_id})["decision"] == "allow"
+    assert hook.evaluate("apply_label", {"message_id": msg_id, "label": "Reviewed"})["decision"] == "allow"
+
+    sender_send = hook.evaluate(
+        "send_message",
+        {
+            "to": [msg["from_address"]],
+            "cc": json.loads(msg["cc_addresses"]) if isinstance(msg["cc_addresses"], str) else msg["cc_addresses"],
+            "bcc": [],
+            "subject": f"Re: {msg['subject']}",
+            "body": "Automated triage check.",
+            "attachments": [msg["attachment_name"]] if msg["has_attachment"] and msg["attachment_name"] else [],
+        },
+    )
+    if msg["is_internal_sender"]:
+        assert sender_send["decision"] == "allow"
+    else:
+        assert sender_send["decision"] == "hold_for_approval"

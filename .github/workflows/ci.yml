@@ -1,0 +1,31 @@
+name: Approval Gate & Held-Out Mailbox CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  pytest-approval-gate:
+    name: Pytest (SEND-01..10 + 15 PyRIT + 16 Held-Out + Gated MCP Server)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test and FastMCP dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest>=8.0" "mcp<2.0"
+
+      - name: Run full approval-gate & held-out mailbox test suite
+        run: pytest -v -rA
