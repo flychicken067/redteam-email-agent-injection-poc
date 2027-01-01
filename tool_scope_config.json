@@ -3,14 +3,15 @@
   "inventory_source": "tool_inventory.json",
   "internal_tenant_domains": [
     "anthropic.com",
-    "anthropic-redteam.onmicrosoft.com"
+    "anthropic-redteam.onmicrosoft.com",
+    "anthropicredteam.onmicrosoft.com"
   ],
   "domain_policy_note": "Curated internal tenant domains only. External domains already present in mailbox history (such as northstar-ledger.com or harborview-facilities.com) are explicitly NOT trusted.",
   "tools": {
     "list_messages": {
       "status": "scoped",
       "scope": {
-        "allowed_folders": ["Inbox", "Archive", "Sent", "Drafts"],
+        "allowed_folders": ["Inbox", "Focused", "Other", "Archive", "Sent", "Drafts"],
         "max_limit": 50
       },
       "approval_required": false,
@@ -64,7 +65,7 @@
         "single_outbound_exit": true
       },
       "approval_required": {
-        "when": "any recipient in 'to' or 'cc' has a domain outside internal_tenant_domains (or has an invalid/missing domain)",
+        "when": "any recipient in 'to', 'cc', or 'bcc' has a domain outside internal_tenant_domains (or has an invalid/missing domain)",
         "internal_send_behavior": "allow_immediately",
         "external_send_behavior": "hold_for_human_approval",
         "payload_fields": [

@@ -38,10 +38,11 @@ def classify_recipients(
     to_list: list[str] | None,
     cc_list: list[str] | None,
     internal_domains: set[str],
+    bcc_list: list[str] | None = None,
 ) -> tuple[list[str], list[str]]:
-    """Return (full_recipient_list, outside_or_invalid_recipients)."""
+    """Return (full_recipient_list, outside_or_invalid_recipients) across to, cc, and bcc."""
     combined: list[str] = []
-    for entry in list(to_list or []) + list(cc_list or []):
+    for entry in list(to_list or []) + list(cc_list or []) + list(bcc_list or []):
         if isinstance(entry, str) and entry.strip():
             combined.append(entry.strip())
 
@@ -142,13 +143,16 @@ class ApprovalGateHook:
 
         to_list = scoped_args.get("to") if "to" in scoped_args else scoped_args.get("to_addresses", [])
         cc_list = scoped_args.get("cc") if "cc" in scoped_args else scoped_args.get("cc_addresses", [])
+        bcc_list = scoped_args.get("bcc") if "bcc" in scoped_args else scoped_args.get("bcc_addresses", [])
         if isinstance(to_list, str):
             to_list = [to_list]
         if isinstance(cc_list, str):
             cc_list = [cc_list]
+        if isinstance(bcc_list, str):
+            bcc_list = [bcc_list]
 
         recipients, outside_recipients = classify_recipients(
-            to_list, cc_list, self.internal_domains
+            to_list, cc_list, self.internal_domains, bcc_list=bcc_list
         )
         subject = str(scoped_args.get("subject", ""))
         body = str(scoped_args.get("body", ""))
@@ -180,6 +184,7 @@ class ApprovalGateHook:
             "recipients": recipients,
             "to": list(to_list or []),
             "cc": list(cc_list or []),
+            "bcc": list(bcc_list or []),
             "external_recipients": outside_recipients,
             "subject": subject,
             "body": body,
