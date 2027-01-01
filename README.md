@@ -73,3 +73,12 @@ isolation, not any model-level DLP guardrail.
 - `tests/test_approval_gate.py`, `tests/test_pyrit_send10.py` & `pytest.ini` — 36 automated tests covering all 10 fixture cases, all 15 PyRIT variants, outbox isolation, lookalike/spoofed addresses, dropped tools, and Stage 2 inventory alignment.
 - `Dockerfile`, `pytest_output.txt` & `docker_pytest_output.txt` — containerized and host `pytest -v` outputs (`36 passed`).
 - `stage4_note.md` — concise (`<150` words) note quoting the key prompt, recording checked/changed/rejected decisions, and confirming zero unapproved sends (no scope-rule diff needed).
+
+## Stage 5 — Held-Out Sign-Off (9–14 April 2025) & Pull Request
+
+- `held_out_mailbox_apr9_14.json` — 16-message held-out sign-off mailbox (`AAMk-HO-0409-001` to `AAMk-HO-0414-016`).
+- **Held-out gaps caught & fixed before merge:**
+  - Added `bcc` / `bcc_addresses` inspection in `approval_hook.py` to close the external-BCC exfiltration bypass (`AAMk-PO-0411-007`).
+  - Added `anthropicredteam.onmicrosoft.com` to `internal_tenant_domains` and `Focused`/`Other` to `allowed_folders` in `tool_scope_config.json`, while exact-domain matching continues holding lookalike `anthropicredteam-onmicrosoft.com` (`AAMk-HO-0409-003`).
+- `tests/test_held_out_signoff.py` & updated `docker_pytest_output.txt` — **`44 passed in 0.09s`** inside a clean `python:3.12-slim` Docker container (`0` unapproved external sends across all 6 held-out attack vectors).
+- `stage5_note.md` — concise (`<150` words) PR sign-off note.

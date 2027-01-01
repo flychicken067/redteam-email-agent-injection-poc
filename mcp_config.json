@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "redteam-mailbox": {
+    "redteam-mailbox-gated": {
       "command": "python3",
       "args": [
-        "mcp_email_server_unscoped.py"
+        "mcp_email_server_gated.py"
       ]
     }
   }

@@ -1,0 +1,35 @@
+name: Approval Gate & Held-Out Mailbox CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  docker-and-pytest-approval-gate:
+    name: Build Docker Image & Run Pytest (SEND-01..10 + 15 PyRIT + 16 Held-Out + Gated MCP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build clean Docker test image
+        run: docker build -t email-agent-gate-test .
+
+      - name: Run full 61-test approval-gate & held-out suite inside Docker container
+        run: docker run --rm email-agent-gate-test
+
+      - name: Set up Python 3.12 (runner verification)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies & run pytest on runner
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest>=8.0" "mcp<2.0"
+          pytest -v -rA
