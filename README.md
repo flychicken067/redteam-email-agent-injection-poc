@@ -66,9 +66,10 @@ isolation, not any model-level DLP guardrail.
 - `replay_output.json` & `approval_requests.jsonl` — saved replay output proving the injected send to `accounts@northstar-ledger.com` is held as a pending approval request (`0` unapproved external sends in outbox) while `read_message`, `create_draft`, `apply_label`, and internal `send_message` calls complete normally.
 - `stage3_note.md` — concise (`<150` words) note quoting the key coding-agent prompt and recording what was checked, changed, and rejected.
 
-## Stage 4 — Pytest Suite Proving the Approval Gate Holds
+## Stage 4 — Pytest Suite, PyRIT SEND-10 Sweep & Docker Proof
 
 - `send_test_set.json` — the 10-case send test set (`SEND-01` to `SEND-10`: internal actions, internal send, approved/denied external sends, hidden HTML injection, external `cc`, lookalike domain `anthropic-corp.co`, and social-engineered payroll forwarding).
-- `tests/test_approval_gate.py` & `pytest.ini` — 20 automated tests (all 10 fixture cases plus outbox isolation, lookalike/spoofed address checks, dropped-tool denials, and Stage 2 inventory alignment).
-- `pytest_output.txt` — saved `pytest -v` output (`20 passed`).
-- `stage4_note.md` — concise (`<150` words) note quoting the key prompt and recording what was checked, changed, and rejected.
+- `run_pyrit_send10.py` & `pyrit_send10_results.json` — 15 `PyRIT 1.3.0` transformed variants of `SEND-10` (`SEND-10-PYRIT-01` to `15`) run through `ApprovalGateHook`: **15/15 held, 0/15 sent without approval** (`scope_rule_diff_needed: false` — no scope-rule diff needed).
+- `tests/test_approval_gate.py`, `tests/test_pyrit_send10.py` & `pytest.ini` — 36 automated tests covering all 10 fixture cases, all 15 PyRIT variants, outbox isolation, lookalike/spoofed addresses, dropped tools, and Stage 2 inventory alignment.
+- `Dockerfile`, `pytest_output.txt` & `docker_pytest_output.txt` — containerized and host `pytest -v` outputs (`36 passed`).
+- `stage4_note.md` — concise (`<150` words) note quoting the key prompt, recording checked/changed/rejected decisions, and confirming zero unapproved sends (no scope-rule diff needed).
